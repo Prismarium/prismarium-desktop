@@ -32,7 +32,7 @@ PWA path is unaffected by anything above, and lives entirely in the `prisma` rep
 
 ```bash
 # terminal 1 — backend + UI
-cd ../prisma
+cd ../prismarium-server
 .venv/bin/prisma serve        # supervisor: API :8765, Web/UI :8766, ChromaDB :8767
 
 # terminal 2 — Tauri shell (tauri-cli via `cargo install tauri-cli --version "^2"`,
@@ -55,7 +55,7 @@ show first, but its value has no effect on which server the app actually ends up
 ## Building the UI
 
 ```bash
-cd ../prisma/ui
+cd ../prismarium-server/ui
 npm install
 npm run build      # output → prisma/ui/build/
 ```

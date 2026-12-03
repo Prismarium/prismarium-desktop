@@ -5,11 +5,11 @@ The domain ontology for Prisma lives in the `prisma` server repo and is shared b
 **Do not duplicate it here.** Read the source directly:
 
 ```
-../prisma/docs/ontologia.md          ← entity map, mechanics, axioms, not-yet-implemented
-../prisma/docs/concepts/<entity>.md  ← one file per concept (Stream, Source, Note, ZoteroItem, …)
+../prismarium-server/docs/dev/ontology.md          ← entity map, mechanics, axioms, not-yet-implemented
+../prismarium-server/docs/dev/concepts/<entity>.md  ← one file per concept (Stream, Source, Note, ZoteroItem, …)
 ```
 
-On GitHub: `CServinL/prisma/docs/ontologia.md`
+On GitHub: `Prismarium/prismarium-server/docs/dev/ontology.md`
 
 ## Why it lives in prisma, not here
 
