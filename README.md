@@ -3,7 +3,7 @@
 Tauri v2 + SvelteKit desktop UI for the [Prismarium](https://github.com/Prismarium/prismarium-server) research assistant.
 
 The Python backend (`prismarium serve`) is a small supervisor that runs the API, Web UI, ChromaDB,
-and knowledge-graph module as independent processes (ADR-012 in the `prismarium` repo) —
+and knowledge-graph module as independent processes (ADR-012 in the `prismarium-server` repo) —
 by default: API at `localhost:8765`, Web (the built SvelteKit UI, what this window actually
 loads) at `:8766`, ChromaDB at `:8767`. The SvelteKit frontend calls the API directly for all
 data (notes, chat, search, streams) — still no Rust proxy in that path. The Rust shell does now
@@ -51,10 +51,23 @@ The server URL is user-configurable in the toolbar and persisted in `localStorag
 
 ---
 
+## Upgrading from the Prisma-named app
+
+The renamed app reads `~/.config/prismarium-desktop/` (settings, sessions, sync state) and keeps its default vault in
+`~/.local/share/prismarium-desktop/vault`. It does not read the old `prisma-desktop` directories. Move **both** or
+**neither**: sync state carries a client ID that the server remembers, so moving only the config directory pairs that ID
+with an empty vault, and notes missing locally can then be deleted on the server. A vault set explicitly in the settings
+is not affected.
+
+```bash
+mv ~/.config/prisma-desktop ~/.config/prismarium-desktop
+mv ~/.local/share/prisma-desktop ~/.local/share/prismarium-desktop
+```
+
 ## Vault Sync & Auth
 
 When `prismarium serve` runs on a separate machine (the "LAN server" deployment —
-see `docs/wiki/deployment-models.md` in the `prismarium` repo), the desktop shell
+see `docs/wiki/deployment-models.md` in the `prismarium-server` repo), the desktop shell
 can keep a local, editable `.md` copy of the vault instead of only reaching
 the server through the UI's own network calls:
 
