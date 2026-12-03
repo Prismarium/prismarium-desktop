@@ -1,6 +1,6 @@
 # prisma-desktop
 
-Tauri v2 + SvelteKit desktop UI for the [Prisma](https://github.com/CServinL/prisma) research assistant.
+Tauri v2 + SvelteKit desktop UI for the [Prisma](https://github.com/Prismarium/prismarium-server) research assistant.
 
 The Python backend (`prisma serve`) is a small supervisor that runs the API, Web UI, ChromaDB,
 and knowledge-graph module as independent processes (ADR-012 in the `prisma` repo) —
@@ -99,8 +99,8 @@ The toolbar status popover shows live health from `GET /status`:
 All entities (Source, Note, Stream, ZoteroItem, …) are defined in the shared ontology:
 
 ```
-../prisma/docs/ontologia.md
-../prisma/docs/concepts/<entity>.md
+../prismarium-server/docs/dev/ontology.md
+../prismarium-server/docs/dev/concepts/<entity>.md
 ```
 
 Key invariant: Zotero is the bookmark layer (stream runs write here). The vault is the second brain — deliberate import only.
