@@ -17,7 +17,7 @@ use super::{relative_md_path, TrackedFile};
 /// on Unix-timestamp-magnitude f64s (~1.78e9 at this scale) can fail after a
 /// cross-language JSON round-trip: the two ends land one float64 ULP apart
 /// (~238ns at this magnitude) even though nothing actually changed. That bug
-/// was already found and fixed on the Python side (prisma#40) — this mirrors
+/// was already found and fixed on the Python side (prismarium#40) — this mirrors
 /// the same fix here rather than reintroducing exact equality.
 const MTIME_TOLERANCE_SECONDS: f64 = 1e-3;
 
@@ -179,7 +179,7 @@ mod tests {
 
     #[test]
     fn build_manifest_includes_path_hash_mtime_size() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "hello").unwrap();
 
@@ -194,7 +194,7 @@ mod tests {
 
     #[test]
     fn build_manifest_skips_out_of_scope_files() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join(".git")).unwrap();
         std::fs::write(dir.join(".git/config"), "irrelevant").unwrap();
         std::fs::write(dir.join("readme.txt"), "not md or stream yaml").unwrap();
@@ -207,7 +207,7 @@ mod tests {
 
     /// Single-path branches of reconcile()'s tracked/untracked lifecycle
     /// table -- was 8 separate ~4-line functions (the same shape as
-    /// prisma's own diff_manifest test suite, its documented mirror);
+    /// prismarium's own diff_manifest test suite, its documented mirror);
     /// collapsed into one table-driven test for the same reason that one
     /// was parametrized. Each row still traces to a named case, same as
     /// before, just without the boilerplate per row.
@@ -285,7 +285,7 @@ mod tests {
     #[test]
     fn mtime_one_ulp_apart_is_still_treated_as_unchanged() {
         // Regression test for the float-ULP bug already fixed on the Python
-        // side (prisma#40): exact `==` on a Unix-timestamp-magnitude f64
+        // side (prismarium#40): exact `==` on a Unix-timestamp-magnitude f64
         // fails after a cross-language JSON round-trip even with no real
         // change, because the two ends can land one float64 ULP apart.
         let synced_mtime = 1_700_000_000.123_456_7_f64;

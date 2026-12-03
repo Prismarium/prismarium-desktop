@@ -38,7 +38,7 @@ pub fn render_fallback_html(settings: &Settings) -> String {
         .replace("{{NEEDS_LOGIN_BOOL}}", if needs_login { "true" } else { "false" })
 }
 
-/// GET {api_url}/health (prisma's own health route, see prisma/server/app.py)
+/// GET {api_url}/health (prismarium's own health route, see prismarium/server/app.py)
 /// with a short timeout -- an unreachable/down server must not hang app
 /// startup waiting on a connection that's never coming.
 fn is_server_reachable(api_url: &str) -> bool {
@@ -252,7 +252,7 @@ mod tests {
     fn is_server_reachable_returns_false_for_a_closed_port_without_hanging() {
         // Port 1 is privileged/never listening in any test environment --
         // a real connection-refused case, exercising the same "unreachable"
-        // path a genuinely down prisma serve would hit. The 3s client
+        // path a genuinely down prismarium serve would hit. The 3s client
         // timeout bounds this test's worst case.
         assert!(!is_server_reachable("http://127.0.0.1:1"));
     }

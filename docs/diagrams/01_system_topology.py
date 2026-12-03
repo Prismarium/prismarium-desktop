@@ -1,4 +1,4 @@
-"""prisma-desktop — system topology (multi-view collection).
+"""prismarium-desktop — system topology (multi-view collection).
 
 Run: .venv/bin/python docs/diagrams/01_system_topology.py
 
@@ -12,20 +12,20 @@ from sysatlas import SystemMap
 OUT = Path(__file__).with_suffix(".html")
 
 # ── View 1: System topology ────────────────────────────────────────────────────
-top = SystemMap(title="prisma-desktop — system topology")
+top = SystemMap(title="prismarium-desktop — system topology")
 
 top.group("Desktop",     color="#6366f1", label="Linux desktop")
 top.group("Mobile",      color="#8b5cf6", label="Mobile / Mac (PWA)")
 top.group("TauriRust",   color="#ef4444", label="Tauri Rust shell (src-tauri/)")
-top.group("Server",      color="#0ea5e9", label="prisma serve (:8765)")
-top.group("UISource",    color="#10b981", label="SvelteKit source (prisma/ui/)")
+top.group("Server",      color="#0ea5e9", label="prismarium serve (:8765)")
+top.group("UISource",    color="#10b981", label="SvelteKit source (prismarium-server/ui/)")
 
 top.add_component("tauri_shell",  label="Tauri Shell",     layer="clients",  group="Desktop",   tech="Rust / Tauri v2 — opens WebView")
 top.add_component("pwa_android",  label="PWA (Android)",   layer="clients",  group="Mobile",    tech="Chrome — install from browser")
 top.add_component("pwa_ios",      label="PWA (iOS/Mac)",   layer="clients",  group="Mobile",    tech="Safari — install from browser")
 
 top.add_component("window_mgmt",  label="Window mgmt",     layer="tauri",    group="TauriRust", tech="create / resize / minimize / drag")
-top.add_component("settings",     label="Settings store",  layer="tauri",    group="TauriRust", tech="~/.config/prisma-desktop/settings.json")
+top.add_component("settings",     label="Settings store",  layer="tauri",    group="TauriRust", tech="~/.config/prismarium-desktop/settings.json")
 top.add_component("url_opener",   label="URL opener",      layer="tauri",    group="TauriRust", tech="Linux: xdg-open")
 
 top.add_component("fastapi",      label="FastAPI",         layer="server",   group="Server",    tech=":8765")
@@ -56,7 +56,7 @@ top.connect("pwa_android", "dev_version", label="poll 2s", style="dashed")
 # ── View 2: UI build pipeline (zoom) ──────────────────────────────────────────
 pipe = SystemMap(title="UI build pipeline — source to served assets")
 
-pipe.group("Source",   color="#10b981", label="Source (prisma/ui/src/)")
+pipe.group("Source",   color="#10b981", label="Source (prismarium-server/ui/src/)")
 pipe.group("Vite",     color="#6366f1", label="Vite build")
 pipe.group("Output",   color="#f59e0b", label="Build output (ui/build/)")
 pipe.group("Watcher",  color="#0ea5e9", label="Server-side watcher")
@@ -100,6 +100,6 @@ pipe.connect("version_ep",    "browser",       label="poll", style="dashed")
 SystemMap.save_collection(
     {"System topology": top, "UI pipeline": pipe},
     str(OUT),
-    title="prisma-desktop — architecture",
+    title="prismarium-desktop — architecture",
 )
 print(f"[sysatlas] wrote {OUT}")

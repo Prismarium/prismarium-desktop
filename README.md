@@ -1,14 +1,14 @@
-# prisma-desktop
+# prismarium-desktop
 
-Tauri v2 + SvelteKit desktop UI for the [Prisma](https://github.com/Prismarium/prismarium-server) research assistant.
+Tauri v2 + SvelteKit desktop UI for the [Prismarium](https://github.com/Prismarium/prismarium-server) research assistant.
 
-The Python backend (`prisma serve`) is a small supervisor that runs the API, Web UI, ChromaDB,
-and knowledge-graph module as independent processes (ADR-012 in the `prisma` repo) —
+The Python backend (`prismarium serve`) is a small supervisor that runs the API, Web UI, ChromaDB,
+and knowledge-graph module as independent processes (ADR-012 in the `prismarium-server` repo) —
 by default: API at `localhost:8765`, Web (the built SvelteKit UI, what this window actually
 loads) at `:8766`, ChromaDB at `:8767`. The SvelteKit frontend calls the API directly for all
 data (notes, chat, search, streams) — still no Rust proxy in that path. The Rust shell does now
 own one background piece: an optional vault-sync engine (see below) that keeps a local `.md`
-copy of the vault in sync with a remote server over the LAN, for when `prisma serve` runs on a
+copy of the vault in sync with a remote server over the LAN, for when `prismarium serve` runs on a
 separate machine.
 
 ---
@@ -17,9 +17,9 @@ separate machine.
 
 - [Tauri v2 prerequisites](https://tauri.app/start/prerequisites/) (Rust, WebKit2GTK on Linux)
 - `tauri-cli` — `cargo install tauri-cli --version "^2" --locked` (no Node/npm needed:
-  this repo has no JS of its own — the SvelteKit UI lives in `prisma/ui/` and ships
-  already built into `prisma serve`'s Web process; `prisma-desktop` is Rust only)
-- The `prisma` Python package installed and `prisma serve` running
+  this repo has no JS of its own — the SvelteKit UI lives in `prismarium-server/ui/` and ships
+  already built into `prismarium serve`'s Web process; `prismarium-desktop` is Rust only)
+- The `prismarium` Python package installed and `prismarium serve` running
 
 ---
 
@@ -27,7 +27,7 @@ separate machine.
 
 ```bash
 # terminal 1 — backend
-cd ../prisma && .venv/bin/prisma serve
+cd ../prismarium-server && .venv/bin/prismarium serve
 
 # terminal 2 — desktop (PATH prefix only needed if cargo came from rustup
 # rather than a system package)
@@ -44,17 +44,30 @@ First Rust compile takes ~10 minutes. Subsequent builds are incremental.
 |-------|------------|------|
 | UI | SvelteKit + TypeScript | All user-facing views |
 | Shell | Tauri v2 (Rust) | Window, tray, OS integration, vault-sync engine |
-| Backend | Python FastAPI, supervised multi-process (`prisma serve`, ADR-012) | Vault, search, native knowledge graph (Kùzu-backed, no third-party dependency), ChromaDB, Zotero, auth |
+| Backend | Python FastAPI, supervised multi-process (`prismarium serve`, ADR-012) | Vault, search, native knowledge graph (Kùzu-backed, no third-party dependency), ChromaDB, Zotero, auth |
 
 The server URL is user-configurable in the toolbar and persisted in `localStorage`
 (browser/PWA) or `settings.json` (Tauri).
 
 ---
 
+## Upgrading from the Prisma-named app
+
+The renamed app reads `~/.config/prismarium-desktop/` (settings, sessions, sync state) and keeps its default vault in
+`~/.local/share/prismarium-desktop/vault`. It does not read the old `prisma-desktop` directories. Move **both** or
+**neither**: sync state carries a client ID that the server remembers, so moving only the config directory pairs that ID
+with an empty vault, and notes missing locally can then be deleted on the server. A vault set explicitly in the settings
+is not affected.
+
+```bash
+mv ~/.config/prisma-desktop ~/.config/prismarium-desktop
+mv ~/.local/share/prisma-desktop ~/.local/share/prismarium-desktop
+```
+
 ## Vault Sync & Auth
 
-When `prisma serve` runs on a separate machine (the "LAN server" deployment —
-see `docs/wiki/deployment-models.md` in the `prisma` repo), the desktop shell
+When `prismarium serve` runs on a separate machine (the "LAN server" deployment —
+see `docs/wiki/deployment-models.md` in the `prismarium-server` repo), the desktop shell
 can keep a local, editable `.md` copy of the vault instead of only reaching
 the server through the UI's own network calls:
 

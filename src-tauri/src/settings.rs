@@ -9,7 +9,7 @@ use crate::schema_gov::MigrationChain;
 /// alone can't handle (a rename, a type change) -- add the real migration
 /// step to settings_migration_chain() at the same time. No real migration
 /// has ever been needed yet; this is the same "infrastructure ready, chain
-/// starts empty" posture prisma's Python schema_gov had before its first one.
+/// starts empty" posture prismarium's Python schema_gov had before its first one.
 pub const SETTINGS_SCHEMA_VERSION: u32 = 1;
 
 fn settings_migration_chain() -> MigrationChain {
@@ -135,7 +135,7 @@ pub fn resolve_vault_path(settings: &Settings) -> PathBuf {
     }
     dirs_next::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("prisma-desktop")
+        .join("prismarium-desktop")
         .join("vault")
 }
 
@@ -156,7 +156,7 @@ mod tests {
         s.vault_path = None;
         let expected = dirs_next::data_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("prisma-desktop")
+            .join("prismarium-desktop")
             .join("vault");
         assert_eq!(resolve_vault_path(&s), expected);
     }
@@ -167,7 +167,7 @@ mod tests {
         s.vault_path = Some(String::new());
         let expected = dirs_next::data_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("prisma-desktop")
+            .join("prismarium-desktop")
             .join("vault");
         assert_eq!(resolve_vault_path(&s), expected);
     }
@@ -197,15 +197,15 @@ mod tests {
     #[test]
     fn an_old_settings_file_with_only_server_url_still_loads_with_defaults() {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-old-settings", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-old-settings", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &dir);
         let path = settings_path();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, r#"{"scale": 2.0, "server_url": "http://127.0.0.1:9999"}"#).unwrap();
 
         let loaded = load_settings();
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
         std::fs::remove_dir_all(&dir).ok();
 
         assert_eq!(loaded.scale, 2.0);
@@ -224,10 +224,10 @@ mod tests {
 
     fn with_config_dir<R>(f: impl FnOnce() -> R) -> R {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &dir);
         let result = f();
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
         std::fs::remove_dir_all(&dir).ok();
         result
     }
@@ -295,7 +295,7 @@ pub fn get_settings() -> Settings {
 }
 
 /// The subset of Settings the frontend actually owns and sends on every
-/// save (see prisma/ui/src/lib/platform.ts's AppSettings, which this
+/// save (see prismarium-server/ui/src/lib/platform.ts's AppSettings, which this
 /// mirrors field-for-field). Deliberately excludes window_width/height/x/y
 /// and window_maximized -- those are Rust/window.rs-managed state the
 /// frontend never reads or edits. save_settings_cmd used to accept a full

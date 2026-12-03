@@ -2,7 +2,7 @@
 
 ## Deferred: Flatpak packaging (2026-07-27)
 
-Wanted eventually so prisma-desktop can be published on Flathub — deferred
+Wanted eventually so prismarium-desktop can be published on Flathub — deferred
 until there's time to do it properly, not started yet. In the meantime,
 `release.yml` bundles `.AppImage` only (see `tauri.conf.json`'s
 `bundle.targets`) as the interim portable-file option; `.deb`/`.rpm` were
@@ -25,7 +25,7 @@ deliberately dropped rather than kept alongside it.
   `org.freedesktop.Sdk.Extension.rust-stable` SDK extension to get
   `cargo`/`rustc` inside the sandboxed builder at all.
 - `finish-args` need real scoping decisions: `--share=network` (API/WS
-  calls to `prisma serve`), some form of filesystem access for the
+  calls to `prismarium serve`), some form of filesystem access for the
   user-chosen vault folder (ideally via the file-chooser portal rather
   than a broad `--filesystem=home` grant, to keep the sandbox meaningful),
   a display socket (`--socket=wayland` + X11 fallback).

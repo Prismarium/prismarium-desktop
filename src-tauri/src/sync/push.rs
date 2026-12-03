@@ -125,7 +125,7 @@ pub async fn push_path(ctx: &Arc<SyncContext>, rel: &str) {
                 // Best-effort: the server can always request_file again
                 // later — no retry queue needed for a personal, single-user
                 // tool. Logged so a stuck sync is at least diagnosable.
-                eprintln!("prisma-desktop sync: push {rel} failed: {reason}");
+                eprintln!("prismarium-desktop sync: push {rel} failed: {reason}");
             }
         }
     } else {
@@ -164,7 +164,7 @@ mod tests {
         // The actual fix for the real, previously-shipped bug this module's
         // doc comment describes: a watcher event alone is not proof content
         // changed, so an unchanged hash must not even notify the server.
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "same content").unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn notify_change_notifies_when_content_hash_differs_from_tracked() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "new content").unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn notify_change_notifies_for_new_untracked_file() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "brand new").unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn notify_change_notifies_delete_for_previously_tracked_file() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
         ctx.state.lock().unwrap().files.insert(
@@ -237,7 +237,7 @@ mod tests {
 
     #[test]
     fn notify_change_ignores_delete_for_never_tracked_file() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
 
@@ -249,7 +249,7 @@ mod tests {
 
     #[test]
     fn notify_change_skips_when_write_is_suppressed() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "just pulled from server").unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());

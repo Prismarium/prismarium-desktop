@@ -72,18 +72,18 @@ pub fn clear_session(server_url: &str) {
 mod tests {
     use super::*;
 
-    // Every test here redirects PRISMA_DESKTOP_CONFIG_DIR to a tmp dir --
+    // Every test here redirects PRISMARIUM_DESKTOP_CONFIG_DIR to a tmp dir --
     // load_auth_store/save_auth_store otherwise read/write the real
-    // ~/.config/prisma-desktop/auth.json on whatever machine runs `cargo
+    // ~/.config/prismarium-desktop/auth.json on whatever machine runs `cargo
     // test`. Serialized against each other via TEST_ENV_GUARD since
     // std::env::set_var is whole-process state.
 
     fn with_isolated_config_dir<T>(f: impl FnOnce() -> T) -> T {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-authcfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-authcfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &dir);
         let result = f();
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
         std::fs::remove_dir_all(&dir).ok();
         result
     }
