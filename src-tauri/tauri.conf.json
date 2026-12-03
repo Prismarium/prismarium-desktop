@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "prisma-desktop",
+  "productName": "prismarium-desktop",
   "version": "0.3.0",
   "identifier": "dev.cservinl.prisma-desktop",
   "build": {
@@ -11,7 +11,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Prisma",
+        "title": "Prismarium",
         "url": "about:blank",
         "width": 1280,
         "height": 800,

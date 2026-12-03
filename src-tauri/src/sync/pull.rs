@@ -18,7 +18,7 @@
 //!
 //! Auth is carried via the `Sec-WebSocket-Protocol` subprotocol (["bearer",
 //! "<jwt>"]) rather than a query param, matching the server's
-//! AuthMiddleware/_bearer_from_ws (see prisma/server/auth.py) — this keeps
+//! AuthMiddleware/_bearer_from_ws (see prismarium/server/auth.py) — this keeps
 //! the token out of URLs/logs on both sides of the connection.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -77,7 +77,7 @@ pub async fn run_pull_loop(ctx: Arc<SyncContext>, stop: Arc<AtomicBool>) {
                 // itself, right where the rejection is detected -- this arm
                 // only logs it.
                 eprintln!(
-                    "prisma-desktop sync: WS connection to {} rejected as unauthorized -- \
+                    "prismarium-desktop sync: WS connection to {} rejected as unauthorized -- \
                      waiting for re-login",
                     ctx.server_url
                 );
@@ -89,7 +89,7 @@ pub async fn run_pull_loop(ctx: Arc<SyncContext>, stop: Arc<AtomicBool>) {
                 // 2026-07-26: a missing TLS backend produced the exact same
                 // silent-forever-retry symptom as being offline, and was only
                 // found by adding this logging back temporarily.
-                eprintln!("prisma-desktop sync: WS connection to {} failed: {err}", ctx.server_url);
+                eprintln!("prismarium-desktop sync: WS connection to {} failed: {err}", ctx.server_url);
             }
         }
         *ctx.ws_outbound.lock().unwrap() = None;
@@ -324,7 +324,7 @@ mod tests {
 
     #[test]
     fn handle_message_request_manifest_sends_manifest_response() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         std::fs::write(dir.join("notes/a.md"), "hello").unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
@@ -342,10 +342,10 @@ mod tests {
     #[test]
     fn handle_message_vault_change_sync_delete_removes_local_file_and_state() {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let config_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &config_dir);
+        let config_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &config_dir);
 
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         let file_path = dir.join("notes/a.md");
         std::fs::write(&file_path, "will be deleted").unwrap();
@@ -361,7 +361,7 @@ mod tests {
             r#"{"type":"vault_change","action":"sync_delete","path":"notes/a.md"}"#,
         ));
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
 
         assert!(!file_path.exists());
         assert!(!ctx.state.lock().unwrap().files.contains_key("notes/a.md"));
@@ -374,7 +374,7 @@ mod tests {
 
     #[test]
     fn handle_message_ack_is_a_noop() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
 
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn handle_message_unknown_type_is_ignored() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
 
@@ -398,7 +398,7 @@ mod tests {
 
     #[test]
     fn handle_message_malformed_json_does_not_panic() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ctx, mut rx) = ctx_with_channel(dir.clone());
 
@@ -417,16 +417,16 @@ mod tests {
     #[test]
     fn pull_and_write_writes_file_and_tracks_state_on_success() {
         let server_url = crate::sync::tests::spawn_mock_response(200, r#"{"body":"pulled content","mtime":200.0}"#);
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let config_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &config_dir);
+        let config_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &config_dir);
 
         let ctx = Arc::new(SyncContext { server_url, vault_path: dir.clone(), ..crate::sync::tests::test_ctx() });
         let result = tauri::async_runtime::block_on(pull_and_write(&ctx, "notes/a.md"));
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
 
         assert_eq!(result, Some((super::super::content_hash("pulled content"), 200.0)));
         assert_eq!(std::fs::read_to_string(dir.join("notes/a.md")).unwrap(), "pulled content");
@@ -442,16 +442,16 @@ mod tests {
     #[test]
     fn pull_and_write_creates_parent_dirs_for_nested_path() {
         let server_url = crate::sync::tests::spawn_mock_response(200, r#"{"body":"nested","mtime":100.0}"#);
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let config_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &config_dir);
+        let config_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &config_dir);
 
         let ctx = Arc::new(SyncContext { server_url, vault_path: dir.clone(), ..crate::sync::tests::test_ctx() });
         let result = tauri::async_runtime::block_on(pull_and_write(&ctx, "deep/nested/notes/a.md"));
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
 
         assert!(result.is_some());
         assert!(dir.join("deep/nested/notes/a.md").exists());
@@ -464,7 +464,7 @@ mod tests {
     fn pull_and_write_returns_none_when_deleted_server_side() {
         // 404: deleted on the server between the manifest fetch and this pull.
         let server_url = crate::sync::tests::spawn_mock_response(404, "");
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
 
         let ctx = Arc::new(SyncContext { server_url, vault_path: dir.clone(), ..crate::sync::tests::test_ctx() });
@@ -479,7 +479,7 @@ mod tests {
     #[test]
     fn pull_and_write_returns_none_on_server_error() {
         let server_url = crate::sync::tests::spawn_mock_response(500, "");
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
 
         let ctx = Arc::new(SyncContext { server_url, vault_path: dir.clone(), ..crate::sync::tests::test_ctx() });

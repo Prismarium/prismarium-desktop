@@ -22,23 +22,23 @@ use serde::{de::DeserializeOwned, Serialize};
 
 use crate::schema_gov::MigrationChain;
 
-/// `PRISMA_DESKTOP_CONFIG_DIR` overrides the OS config dir when set --
+/// `PRISMARIUM_DESKTOP_CONFIG_DIR` overrides the OS config dir when set --
 /// exists so tests can redirect settings/auth-store/sync-state I/O at a
 /// tmp dir instead of silently reading/writing the real
-/// `~/.config/prisma-desktop/` on whatever machine runs `cargo test`.
+/// `~/.config/prismarium-desktop/` on whatever machine runs `cargo test`.
 /// Nothing set this before resolve_conflict_push_side (via save_sync_state)
 /// got its first direct test -- every prior test either avoided these
 /// functions entirely or constructed a SyncContext by hand without going
 /// through load/save at all.
 pub fn config_file_path(filename: &str) -> PathBuf {
-    let base = std::env::var_os("PRISMA_DESKTOP_CONFIG_DIR")
+    let base = std::env::var_os("PRISMARIUM_DESKTOP_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(dirs_next::config_dir)
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("prisma-desktop").join(filename)
+    base.join("prismarium-desktop").join(filename)
 }
 
-/// Serializes any test that sets PRISMA_DESKTOP_CONFIG_DIR against every
+/// Serializes any test that sets PRISMARIUM_DESKTOP_CONFIG_DIR against every
 /// other such test -- std::env::set_var mutates whole-process state, and
 /// cargo test runs tests in parallel by default, so two tests setting this
 /// concurrently to different tmp dirs would race on which one "wins."
@@ -56,14 +56,14 @@ pub fn load_json<T: DeserializeOwned + Default>(path: &Path, chain: &MigrationCh
     let value: serde_json::Value = match serde_json::from_str(&raw) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("prisma-desktop: {} is not valid JSON ({e}) -- resetting to defaults", path.display());
+            eprintln!("prismarium-desktop: {} is not valid JSON ({e}) -- resetting to defaults", path.display());
             return T::default();
         }
     };
     let migrated = match chain.migrate(value) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("prisma-desktop: failed to migrate {} ({e}) -- resetting to defaults", path.display());
+            eprintln!("prismarium-desktop: failed to migrate {} ({e}) -- resetting to defaults", path.display());
             return T::default();
         }
     };
@@ -71,7 +71,7 @@ pub fn load_json<T: DeserializeOwned + Default>(path: &Path, chain: &MigrationCh
         Ok(t) => t,
         Err(e) => {
             eprintln!(
-                "prisma-desktop: {} migrated but no longer matches the current shape ({e}) -- resetting to defaults",
+                "prismarium-desktop: {} migrated but no longer matches the current shape ({e}) -- resetting to defaults",
                 path.display(),
             );
             T::default()
@@ -117,14 +117,14 @@ mod tests {
 
     #[test]
     fn load_json_returns_default_when_file_missing() {
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}-missing.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-missing.json", uuid::Uuid::new_v4()));
         let loaded: Sample = load_json(&path, &no_op_chain());
         assert_eq!(loaded, Sample::default());
     }
 
     #[test]
     fn save_then_load_roundtrips() {
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}.json", uuid::Uuid::new_v4()));
         save_json(&path, &Sample { value: 42 }, false);
         let loaded: Sample = load_json(&path, &no_op_chain());
         assert_eq!(loaded, Sample { value: 42 });
@@ -137,7 +137,7 @@ mod tests {
         // rather than crash or propagate an error the caller has no UI for,
         // but this path is distinct from "file missing" (worth its own
         // test since the two used to be indistinguishable behavior).
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}-corrupt.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-corrupt.json", uuid::Uuid::new_v4()));
         std::fs::write(&path, b"{not valid json").unwrap();
         let loaded: Sample = load_json(&path, &no_op_chain());
         assert_eq!(loaded, Sample::default());
@@ -153,7 +153,7 @@ mod tests {
             }
             Ok(raw)
         }
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}-migrate.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-migrate.json", uuid::Uuid::new_v4()));
         std::fs::write(&path, br#"{"old_name": 7}"#).unwrap();
         let mut migrations: HashMap<u32, crate::schema_gov::migration::MigrationFn> = HashMap::new();
         migrations.insert(1, v1_to_v2);
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn load_json_resets_to_default_when_no_migration_covers_an_old_version() {
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}-unmigratable.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-unmigratable.json", uuid::Uuid::new_v4()));
         std::fs::write(&path, br#"{"schema_version": 1, "value": 9}"#).unwrap();
         // current_version 2 but no migration registered from 1 -- migrate()
         // errors, load_json must still default rather than panic/propagate.
@@ -183,7 +183,7 @@ mod tests {
     #[cfg(unix)]
     fn save_json_restricts_perms_when_requested() {
         use std::os::unix::fs::PermissionsExt;
-        let path = std::env::temp_dir().join(format!("prisma-desktop-test-{}-restricted.json", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-restricted.json", uuid::Uuid::new_v4()));
         save_json(&path, &Sample { value: 1 }, true);
         let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
@@ -193,11 +193,11 @@ mod tests {
     #[test]
     fn config_file_path_honors_env_override() {
         let _guard = TEST_ENV_GUARD.lock().unwrap();
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfgdir", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfgdir", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &dir);
         let path = config_file_path("whatever.json");
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
-        assert_eq!(path, dir.join("prisma-desktop").join("whatever.json"));
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
+        assert_eq!(path, dir.join("prismarium-desktop").join("whatever.json"));
     }
 
 }

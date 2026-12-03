@@ -1,4 +1,4 @@
-"""prisma-desktop — UI interaction sequences.
+"""prismarium-desktop — UI interaction sequences.
 
 Run: .venv/bin/python docs/diagrams/03_ui_interaction_flow.py
 

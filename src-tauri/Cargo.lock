@@ -2886,7 +2886,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "prisma-desktop"
+name = "prismarium-desktop"
 version = "0.3.0"
 dependencies = [
  "dirs-next",

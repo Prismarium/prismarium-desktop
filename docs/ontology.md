@@ -1,6 +1,6 @@
 # Domain Ontology
 
-The domain ontology for Prisma lives in the `prisma` server repo and is shared by both repos.
+The domain ontology for Prismarium lives in the `prismarium` server repo and is shared by both repos.
 
 **Do not duplicate it here.** Read the source directly:
 
@@ -11,9 +11,9 @@ The domain ontology for Prisma lives in the `prisma` server repo and is shared b
 
 On GitHub: `Prismarium/prismarium-server/docs/dev/ontology.md`
 
-## Why it lives in prisma, not here
+## Why it lives in prismarium, not here
 
 The ontology is grounded in the server's Pydantic models. When a model changes, the ontology
 should be updated in the same commit. Keeping them in the same repo enforces that discipline.
 
-prisma-desktop consumes the ontology but does not define it.
+prismarium-desktop consumes the ontology but does not define it.

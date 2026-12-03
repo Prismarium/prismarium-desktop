@@ -1,6 +1,6 @@
-# prisma-desktop
+# prismarium-desktop
 
-Thin Tauri v2 shell for Prisma on Linux, with native Windows/macOS builds planned once
+Thin Tauri v2 shell for Prismarium on Linux, with native Windows/macOS builds planned once
 that hardware is available to actually build/test against (see TODO.md). WSL2 support
 existed 2025 through 2026-07-30 as a stopgap while the maintainer had no native Linux
 hardware, then was dropped outright once anvil (native Linux) existed — not a supported
@@ -10,15 +10,15 @@ work, not a port of the WSL-aware code that used to be here).
 Read before modularization/refactoring work:
 - `docs/software-engineering-quality-aspects.md` — rubric to evaluate against (also loaded globally, see `~/.claude/CLAUDE.md`)
 
-The UI source lives in the sibling `prisma/ui/` directory.
-The Python backend lives in the sibling `prisma/` repo (`prisma serve`).
+The UI source lives in the sibling `prismarium-server/ui/` directory.
+The Python backend lives in the sibling `prismarium/` repo (`prismarium serve`).
 
 Tauri is the "PWA runtime" for Linux — platforms that don't support native PWA install.
 It opens a native window pointed at `http://127.0.0.1:8766/app` — the Web process
-(served by `prisma serve`'s supervisor; see ADR-012 in the `prisma` repo). REST/WebSocket
+(served by `prismarium serve`'s supervisor; see ADR-012 in the `prismarium` repo). REST/WebSocket
 calls go to the separate API process at `:8765` (configurable as "Server URL" in Settings).
 On Android, iOS, and macOS the same URL is used directly in the browser as a PWA — that
-PWA path is unaffected by anything above, and lives entirely in the `prisma` repo.
+PWA path is unaffected by anything above, and lives entirely in the `prismarium` repo.
 
 ## What lives here
 
@@ -26,21 +26,21 @@ PWA path is unaffected by anything above, and lives entirely in the `prisma` rep
 - `src-tauri/src/auth/` — ADR-011 password-mode login (`sync_login`/`sync_logout`/`sync_status` commands), `auth.json` session store
 - `src-tauri/src/sync/` — vault-sync engine: fs-watcher push (`push.rs`), WebSocket pull (`pull.rs`), initial-reconciliation diff (`manifest.rs`) — see README's "Vault Sync & Auth" section for the design
 - `src-tauri/tauri.conf.json` — window config, CSP, icons
-- No SvelteKit source — that is in `prisma/ui/`
+- No SvelteKit source — that is in `prismarium-server/ui/`
 
 ## Running locally
 
 ```bash
 # terminal 1 — backend + UI
 cd ../prismarium-server
-.venv/bin/prisma serve        # supervisor: API :8765, Web/UI :8766, ChromaDB :8767
+.venv/bin/prismarium serve        # supervisor: API :8765, Web/UI :8766, ChromaDB :8767
 
 # terminal 2 — Tauri shell (tauri-cli via `cargo install tauri-cli --version "^2"`,
 # no Node/npm needed here — this repo is Rust only)
 PATH="$HOME/.cargo/bin:$PATH" cargo tauri dev
 ```
 
-`~/.config/prisma-desktop/settings.json` (`hostname`/`tls`/`api_port`/`web_port`) is the **only**
+`~/.config/prismarium-desktop/settings.json` (`hostname`/`tls`/`api_port`/`web_port`) is the **only**
 config that decides which server the window talks to — same in dev and production. On every
 startup, `.setup()` calls `resolve_start_url(&settings)`: pings that server's `/health`, navigates
 to its `/app` if reachable, or shows the built-in fallback/reconnect page (`fallback.html`, the
@@ -57,10 +57,10 @@ show first, but its value has no effect on which server the app actually ends up
 ```bash
 cd ../prismarium-server/ui
 npm install
-npm run build      # output → prisma/ui/build/
+npm run build      # output → prismarium-server/ui/build/
 ```
 
-Then restart `prisma serve` — it mounts `ui/build/` at `/app` automatically.
+Then restart `prismarium serve` — it mounts `ui/build/` at `/app` automatically.
 
 ## Before opening a PR
 

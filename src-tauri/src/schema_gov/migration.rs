@@ -1,4 +1,4 @@
-//! Versioned-migration chain -- the Rust twin of prisma's own
+//! Versioned-migration chain -- the Rust twin of prismarium's own
 //! `schema_gov.VersionedModel` (Python): a `schema_version` field, an
 //! absent-version-means-v1 convention (the shape data had before this
 //! mechanism was ever applied to it), and a migration chain applied to the

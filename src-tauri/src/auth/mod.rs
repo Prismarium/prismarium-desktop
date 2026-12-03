@@ -15,7 +15,7 @@ pub struct LoginResult {
     // Handed back to the frontend (not just persisted in auth.json) so a
     // single password prompt in the Tauri UI serves both the Rust sync
     // engine's own session AND the SvelteKit app's own authFetch calls —
-    // see prisma/ui/src/lib/auth.ts.
+    // see prismarium-server/ui/src/lib/auth.ts.
     pub token: String,
     pub expires_at: String,
 }
@@ -159,10 +159,10 @@ mod tests {
 
     fn with_isolated_config_dir<T>(f: impl FnOnce() -> T) -> T {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-authmod", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-authmod", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &dir);
         let result = f();
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
         std::fs::remove_dir_all(&dir).ok();
         result
     }

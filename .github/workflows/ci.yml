@@ -10,7 +10,7 @@ name: CI
 # planned once Apple Silicon hardware is available.
 #
 # Android/iOS removed 2026-07-27: workflow_dispatch-only, never ran on
-# push/PR, and both assumed npm/Svelte source that moved to prisma/ui/ back
+# push/PR, and both assumed npm/Svelte source that moved to prismarium-server/ui/ back
 # in PR #3 -- dead CI for platforms that were never actually maintained.
 
 on:

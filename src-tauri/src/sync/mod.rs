@@ -379,11 +379,11 @@ pub async fn resolve_conflict_push_side(
             // plain PushError::Other might, so it's worth its own log line.
             Err(PushError::Conflict { mtime: retry_mtime, .. }) => {
                 eprintln!(
-                    "prisma-desktop sync: {rel} still conflicts after retrying with the server's own mtime ({retry_mtime}, expected {server_mtime})"
+                    "prismarium-desktop sync: {rel} still conflicts after retrying with the server's own mtime ({retry_mtime}, expected {server_mtime})"
                 );
             }
             Err(PushError::Other(reason)) => {
-                eprintln!("prisma-desktop sync: retry push {rel} failed: {reason}");
+                eprintln!("prismarium-desktop sync: retry push {rel} failed: {reason}");
             }
         }
     } else {
@@ -639,7 +639,7 @@ pub(crate) mod tests {
 
     #[test]
     fn write_conflict_copy_writes_losing_body_to_conflict_sibling() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(dir.join("notes")).unwrap();
         let original = dir.join("notes/a.md");
         std::fs::write(&original, "current content").unwrap();
@@ -662,10 +662,10 @@ pub(crate) mod tests {
         // mechanism this function exists for, previously exercised only by
         // #[ignore]'d manual tests against a live server.
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let config_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &config_dir);
+        let config_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &config_dir);
 
-        let vault_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-vault", uuid::Uuid::new_v4()));
+        let vault_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-vault", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(vault_dir.join("notes")).unwrap();
         let local_path = vault_dir.join("notes/a.md");
         std::fs::write(&local_path, "local content").unwrap();
@@ -691,7 +691,7 @@ pub(crate) mod tests {
             &ctx, "notes/a.md", "local content", server_body.clone(), server_mtime,
         ));
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
 
         // local file overwritten with the server's content
         assert_eq!(std::fs::read_to_string(&local_path).unwrap(), server_body);
@@ -839,10 +839,10 @@ pub(crate) mod tests {
     #[test]
     fn resolve_conflict_push_side_local_wins_retries_push_with_server_mtime() {
         let _guard = crate::json_store::TEST_ENV_GUARD.lock().unwrap();
-        let config_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
-        std::env::set_var("PRISMA_DESKTOP_CONFIG_DIR", &config_dir);
+        let config_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-cfg", uuid::Uuid::new_v4()));
+        std::env::set_var("PRISMARIUM_DESKTOP_CONFIG_DIR", &config_dir);
 
-        let vault_dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-vault", uuid::Uuid::new_v4()));
+        let vault_dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-vault", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(vault_dir.join("notes")).unwrap();
         let local_path = vault_dir.join("notes/a.md");
         std::fs::write(&local_path, "local content").unwrap();
@@ -872,7 +872,7 @@ pub(crate) mod tests {
             ctx
         });
 
-        std::env::remove_var("PRISMA_DESKTOP_CONFIG_DIR");
+        std::env::remove_var("PRISMARIUM_DESKTOP_CONFIG_DIR");
 
         // local content is retained (local won) -- NOT overwritten with the server's
         assert_eq!(std::fs::read_to_string(&local_path).unwrap(), "local content");
@@ -916,7 +916,7 @@ pub(crate) mod tests {
 
     #[test]
     fn detect_same_filesystem_returns_false_and_cleans_up_when_server_unreachable() {
-        let dir = std::env::temp_dir().join(format!("prisma-desktop-test-{}-fsprobe", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("prismarium-desktop-test-{}-fsprobe", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
 
         let http = reqwest::Client::new();
@@ -939,19 +939,19 @@ pub(crate) mod tests {
         assert_eq!(root, None);
     }
 
-    /// Manual, one-off check against a REAL running `prisma serve`
+    /// Manual, one-off check against a REAL running `prismarium serve`
     /// (server.auth.mode: password) — not part of the automated suite.
     /// Exercises the actual wire format (JSON field names, header names,
     /// Authorization: Bearer) against the real Python server, which the
     /// pure-logic tests above can't catch. Run with:
-    ///   PRISMA_TEST_SERVER_URL=http://127.0.0.1:18765 \
-    ///   PRISMA_TEST_PASSWORD=manualtest123 \
+    ///   PRISMARIUM_TEST_SERVER_URL=http://127.0.0.1:18765 \
+    ///   PRISMARIUM_TEST_PASSWORD=manualtest123 \
     ///   cargo test --lib sync::tests::manual_check_against_real_server -- --ignored --nocapture
     #[test]
     #[ignore]
     fn manual_check_against_real_server() {
-        let server_url = std::env::var("PRISMA_TEST_SERVER_URL").expect("set PRISMA_TEST_SERVER_URL");
-        let password = std::env::var("PRISMA_TEST_PASSWORD").expect("set PRISMA_TEST_PASSWORD");
+        let server_url = std::env::var("PRISMARIUM_TEST_SERVER_URL").expect("set PRISMARIUM_TEST_SERVER_URL");
+        let password = std::env::var("PRISMARIUM_TEST_PASSWORD").expect("set PRISMARIUM_TEST_PASSWORD");
 
         tauri::async_runtime::block_on(async move {
             let http = reqwest::Client::new();
@@ -1036,8 +1036,8 @@ pub(crate) mod tests {
         use tokio_tungstenite::tungstenite::client::IntoClientRequest;
         use tokio_tungstenite::tungstenite::Message;
 
-        let server_url = std::env::var("PRISMA_TEST_SERVER_URL").expect("set PRISMA_TEST_SERVER_URL");
-        let password = std::env::var("PRISMA_TEST_PASSWORD").expect("set PRISMA_TEST_PASSWORD");
+        let server_url = std::env::var("PRISMARIUM_TEST_SERVER_URL").expect("set PRISMARIUM_TEST_SERVER_URL");
+        let password = std::env::var("PRISMARIUM_TEST_PASSWORD").expect("set PRISMARIUM_TEST_PASSWORD");
 
         tauri::async_runtime::block_on(async move {
             let http = reqwest::Client::new();
@@ -1117,8 +1117,8 @@ pub(crate) mod tests {
         use futures_util::StreamExt;
         use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
-        let server_url = std::env::var("PRISMA_TEST_SERVER_URL").expect("set PRISMA_TEST_SERVER_URL");
-        let password = std::env::var("PRISMA_TEST_PASSWORD").expect("set PRISMA_TEST_PASSWORD");
+        let server_url = std::env::var("PRISMARIUM_TEST_SERVER_URL").expect("set PRISMARIUM_TEST_SERVER_URL");
+        let password = std::env::var("PRISMARIUM_TEST_PASSWORD").expect("set PRISMARIUM_TEST_PASSWORD");
 
         tauri::async_runtime::block_on(async move {
             let http = reqwest::Client::new();
@@ -1187,7 +1187,7 @@ pub struct AppState {
 }
 
 /// Fetches the server's own reported vault root (GET /status's vault.root,
-/// see prisma's SystemStatusResponse) -- used only as the cheap first half
+/// see prismarium's SystemStatusResponse) -- used only as the cheap first half
 /// of the same-filesystem check below. None on any failure (unreachable,
 /// bad JSON, etc.) -- callers treat that as "can't confirm a collision",
 /// never as a reason to block starting sync.
@@ -1200,7 +1200,7 @@ async fn server_vault_root(http: &reqwest::Client, server_url: &str) -> Option<S
     json.get("vault")?.get("root")?.as_str().map(str::to_string)
 }
 
-/// The deeper check `isLoopbackUrl` (prisma/ui/src/lib/sync.ts) alone
+/// The deeper check `isLoopbackUrl` (prismarium-server/ui/src/lib/sync.ts) alone
 /// misses: a hostname that isn't 127.0.0.1/localhost but still routes back
 /// to this same machine (a LAN hostname, a router hairpin, etc.) would
 /// otherwise start a vault-sync engine that pushes/pulls a directory
@@ -1212,7 +1212,7 @@ async fn server_vault_root(http: &reqwest::Client, server_url: &str) -> Option<S
 /// can't coincidentally already exist on a genuinely different vault.
 /// Always cleans up the marker file itself.
 async fn detect_same_filesystem(http: &reqwest::Client, server_url: &str, vault_path: &Path) -> bool {
-    let probe_name = format!(".prisma-desktop-fs-probe-{}.md", uuid::Uuid::new_v4());
+    let probe_name = format!(".prismarium-desktop-fs-probe-{}.md", uuid::Uuid::new_v4());
     let probe_path = vault_path.join(&probe_name);
 
     if std::fs::write(&probe_path, "fs-identity-probe").is_err() {

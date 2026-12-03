@@ -1,15 +1,15 @@
 [project]
-name = "prisma-desktop-sidecar"
+name = "prismarium-desktop-sidecar"
 version = "0.1.0"
-description = "Python sidecar for prisma-desktop Tauri app"
+description = "Python sidecar for prismarium-desktop Tauri app"
 requires-python = ">=3.12"
 
-# Runtime: prisma Python backend (includes docu-craft as a dep).
+# Runtime: prismarium Python backend (includes docu-craft as a dep).
 # Install from local source during development:
-#   pip install -e ../../prisma
+#   pip install -e ../../prismarium-server
 #   pip install -e ../../docu-craft
 dependencies = [
-    "prisma",
+    "prismarium",
     "docu-craft",
 ]
 
