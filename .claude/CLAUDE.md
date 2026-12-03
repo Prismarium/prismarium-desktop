@@ -15,10 +15,10 @@ The Python backend lives in the sibling `prismarium/` repo (`prismarium serve`).
 
 Tauri is the "PWA runtime" for Linux — platforms that don't support native PWA install.
 It opens a native window pointed at `http://127.0.0.1:8766/app` — the Web process
-(served by `prismarium serve`'s supervisor; see ADR-012 in the `prismarium` repo). REST/WebSocket
+(served by `prismarium serve`'s supervisor; see ADR-012 in the `prismarium-server` repo). REST/WebSocket
 calls go to the separate API process at `:8765` (configurable as "Server URL" in Settings).
 On Android, iOS, and macOS the same URL is used directly in the browser as a PWA — that
-PWA path is unaffected by anything above, and lives entirely in the `prismarium` repo.
+PWA path is unaffected by anything above, and lives entirely in the `prismarium-server` repo.
 
 ## What lives here
 
