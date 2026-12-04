@@ -51,19 +51,6 @@ The server URL is user-configurable in the toolbar and persisted in `localStorag
 
 ---
 
-## Upgrading from the Prisma-named app
-
-The renamed app reads `~/.config/prismarium-desktop/` (settings, sessions, sync state) and keeps its default vault in
-`~/.local/share/prismarium-desktop/vault`. It does not read the old `prisma-desktop` directories. Move **both** or
-**neither**: sync state carries a client ID that the server remembers, so moving only the config directory pairs that ID
-with an empty vault, and notes missing locally can then be deleted on the server. A vault set explicitly in the settings
-is not affected.
-
-```bash
-mv ~/.config/prisma-desktop ~/.config/prismarium-desktop
-mv ~/.local/share/prisma-desktop ~/.local/share/prismarium-desktop
-```
-
 ## Vault Sync & Auth
 
 When `prismarium serve` runs on a separate machine (the "LAN server" deployment —
