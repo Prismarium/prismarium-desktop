@@ -5,8 +5,8 @@ The domain ontology for Prismarium lives in the `prismarium` server repo and is 
 **Do not duplicate it here.** Read the source directly:
 
 ```
-../prismarium-server/docs/dev/ontology.md          ← entity map, mechanics, axioms, not-yet-implemented
-../prismarium-server/docs/dev/concepts/<entity>.md  ← one file per concept (Stream, Source, Note, ZoteroItem, …)
+../prismarium-server/docs/dev/ontology.md       ← every entity, its mechanics and axioms, and what is not yet implemented
+../prismarium-server/docs/dev/data-models.md    ← the fields of each entity
 ```
 
 On GitHub: `Prismarium/prismarium-server/docs/dev/ontology.md`

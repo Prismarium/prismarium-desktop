@@ -100,7 +100,7 @@ All entities (Source, Note, Stream, ZoteroItem, …) are defined in the shared o
 
 ```
 ../prismarium-server/docs/dev/ontology.md
-../prismarium-server/docs/dev/concepts/<entity>.md
+../prismarium-server/docs/dev/data-models.md
 ```
 
 Key invariant: Zotero is the bookmark layer (stream runs write here). The vault is the second brain — deliberate import only.
