@@ -186,12 +186,12 @@ mod tests {
     #[test]
     fn api_url_and_web_url_use_https_when_tls_is_true() {
         let mut s = Settings::default();
-        s.hostname = "prisma.example.internal".into();
+        s.hostname = "prismarium.example.internal".into();
         s.tls = true;
         s.api_port = 443;
         s.web_port = 443;
-        assert_eq!(s.api_url(), "https://prisma.example.internal:443");
-        assert_eq!(s.web_url(), "https://prisma.example.internal:443");
+        assert_eq!(s.api_url(), "https://prismarium.example.internal:443");
+        assert_eq!(s.web_url(), "https://prismarium.example.internal:443");
     }
 
     #[test]

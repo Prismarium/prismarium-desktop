@@ -13,7 +13,7 @@ deliberately dropped rather than kept alongside it.
 - Flathub is source-based, not artifact-upload: a manifest (JSON/YAML)
   declaring the runtime/SDK, source refs (git tag/commit), build commands,
   and sandbox permissions (`finish-args`) gets submitted as a PR to
-  `github.com/flathub/dev.cservinl.prisma-desktop` (app ID must match
+  `github.com/flathub/dev.cservinl.prismarium-desktop` (app ID must match
   `tauri.conf.json`'s `identifier`, already reverse-DNS). Flathub's own
   buildbot compiles it from that manifest — never a pre-built binary we
   hand them.
