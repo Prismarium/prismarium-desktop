@@ -276,8 +276,8 @@ mod tests {
     #[test]
     fn to_ws_url_converts_https_to_wss() {
         assert_eq!(
-            to_ws_url("https://prisma.forge.internal", "client-1"),
-            "wss://prisma.forge.internal/ws?client_id=client-1"
+            to_ws_url("https://prismarium.example.internal", "client-1"),
+            "wss://prismarium.example.internal/ws?client_id=client-1"
         );
     }
 

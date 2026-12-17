@@ -296,12 +296,12 @@ mod tests {
     #[test]
     fn app_url_uses_https_when_tls_is_true() {
         let mut s = Settings::default();
-        s.hostname = "prisma.example.internal".into();
+        s.hostname = "prismarium.example.internal".into();
         s.tls = true;
         s.web_port = 443;
         let url = app_url(&s).unwrap();
         assert_eq!(url.scheme(), "https");
-        assert_eq!(url.host_str(), Some("prisma.example.internal"));
+        assert_eq!(url.host_str(), Some("prismarium.example.internal"));
         // url crate omits the port from .port() when it's the scheme's
         // default (443 for https) -- port_or_known_default() always returns
         // a value.

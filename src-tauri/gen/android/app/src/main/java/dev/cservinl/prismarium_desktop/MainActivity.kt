@@ -1,4 +1,4 @@
-package dev.cservinl.prisma_desktop
+package dev.cservinl.prismarium_desktop
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
